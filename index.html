@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Flappy Clone</title>
+    <title>Sudu Bird</title>
     
     <!-- PWA Requirements -->
     <link rel="manifest" href="manifest.json">
@@ -197,7 +197,7 @@
     
     // Custom Bird Image Setup
     const birdImg = new Image();
-    birdImg.src = 'sudu.png'; // Make sure sudu.png is uploaded to the same folder as this HTML file!
+    birdImg.src = 'sudu.png'; 
     let isImageLoaded = false;
     birdImg.onload = () => { isImageLoaded = true; };
 
@@ -245,7 +245,7 @@
     // 2. Moving Ground (Foreground)
     const fg = {
         h: 112,
-        dx: 2,
+        dx: 1.5, // SLOWED DOWN: Was 2
         x: 0,
         draw: function() {
             this.y = canvas.height - this.h;
@@ -281,8 +281,8 @@
         y: 150,
         radius: 12,
         speed: 0,
-        gravity: 0.25,
-        jump: -4.6,
+        gravity: 0.2, // SLOWED DOWN: Was 0.25
+        jump: -4.2,   // SLOWED DOWN: Was -4.6
         rotation: 0,
         
         draw: function() {
@@ -375,7 +375,7 @@
         position: [],
         width: 50,
         gap: 110,
-        dx: 2,
+        dx: 1.5, // SLOWED DOWN: Was 2
         
         draw: function() {
             for(let i = 0; i < this.position.length; i++) {
@@ -407,8 +407,8 @@
         update: function() {
             if(state.current !== state.game) return;
 
-            // Add new pipes every 100 frames
-            if(frames % 100 === 0) {
+            // Add new pipes every 130 frames (Since we slowed down pipe speed, we wait longer before spawning the next one)
+            if(frames % 130 === 0) {
                 this.position.push({
                     x: canvas.width,
                     y: Math.max(40, Math.random() * (canvas.height - fg.h - this.gap - 40)),
@@ -541,8 +541,12 @@
     });
 
     /**
-     * Main Game Loop
+     * Main Game Loop & Frame Limiter (Caps at 60 FPS for 120Hz mobile screens)
      */
+    let lastTime = 0;
+    const fps = 60;
+    const frameInterval = 1000 / fps;
+
     function draw() {
         ctx.fillStyle = "#000";
         ctx.fillRect(0, 0, canvas.width, canvas.height); // Clear screen
@@ -559,15 +563,25 @@
         pipes.update();
     }
 
-    function loop() {
-        update();
-        draw();
-        frames++;
+    function loop(currentTime) {
         requestAnimationFrame(loop);
+
+        // Frame capping logic to prevent game running too fast on high refresh rate displays
+        if (!currentTime) return;
+        const deltaTime = currentTime - lastTime;
+
+        if (deltaTime >= frameInterval) {
+            // Adjust lastTime to maintain strict interval timing
+            lastTime = currentTime - (deltaTime % frameInterval); 
+            
+            update();
+            draw();
+            frames++;
+        }
     }
 
     // Start Engine
-    loop();
+    requestAnimationFrame(loop);
 </script>
 
 </body>
